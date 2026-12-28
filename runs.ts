@@ -33,6 +33,7 @@ export type RunOutcome =
 /** What a run needs of its store: the server's runtime (to act as the server) and where it writes how it went. */
 export type RunDeps = {
 	readonly runtime: ServerRuntime;
+	readonly runPrompt: string;
 	readonly ran: (
 		automation: AutomationId,
 		kind: RunKind,
@@ -54,7 +55,7 @@ const GONE: RunOutcome = { kind: "gone" };
 export async function runAutomation(row: AutomationRow, kind: RunKind, deps: RunDeps, ctx: Ctx<PiRoamPrincipal>) {
 	let outcome: RunOutcome;
 	try {
-		outcome = await deliver(row, kind, deps.runtime, ctx);
+		outcome = await deliver(row, kind, deps, ctx);
 	} catch (error) {
 		outcome = { kind: "failed", error: messageOf(error) };
 	}
@@ -67,7 +68,7 @@ export async function runAutomation(row: AutomationRow, kind: RunKind, deps: Run
 }
 
 /** Sends `row`'s task to the session its thing lives in, as the server. */
-function deliver(row: AutomationRow, kind: RunKind, runtime: ServerRuntime, ctx: Ctx<PiRoamPrincipal>) {
+function deliver(row: AutomationRow, kind: RunKind, { runtime, runPrompt }: RunDeps, ctx: Ctx<PiRoamPrincipal>) {
 	return runtime.host.root(async (root): Promise<RunOutcome> => {
 		const name = await (await root.get(Things, {})).nameOf({ thing: row.automation }, root);
 		if (name === null) return GONE;
@@ -78,7 +79,7 @@ function deliver(row: AutomationRow, kind: RunKind, runtime: ServerRuntime, ctx:
 			return { kind: "failed", error: NO_SESSION };
 		await (await root.get(SessionControl, { session: sessionOf(place) })).send(
 			{
-				text: taskText(row, name).slice(0, SAID_MAX),
+				text: taskText(row, name, runPrompt).slice(0, SAID_MAX),
 				author: { kind: "plugin", plugin: automationPlugin.name, name: `Schedule: ${name}` },
 				requestId: `automation:${row.origin}:${kind.kind === "slot" ? kind.due : `now-${kind.at}`}`,
 				whenBusy: "followUp",
@@ -99,16 +100,20 @@ async function placeOf(automation: AutomationId, root: Ctx<PiRoamPrincipal>): Pr
 	}
 }
 
-/** What a run of `row`, named `name`, asks the agent (English: prompts are never translated). */
-export function taskText(row: AutomationRow, name: string): string {
-	const previous = row.lastAt === 0 ? "none" : new Date(row.lastAt).toISOString();
-	const kind = row.every === ONCE ? "one-off task" : `every ${everyText(row.every)}; run ${row.runs + 1}`;
-	return (
-		`Scheduled task "${name}" (schedule ${row.automation}, ${kind}, previous run ${previous}). Do the task ` +
-		"below now; your final answer is this run's report. If there is nothing worth reporting, answer with exactly " +
-		"NO_REPLY (in a Discord channel's session nothing is posted).\n\n" +
-		row.task
+/** What a run of `row`, named `name`, asks the agent. Only the preamble is templated. */
+export function taskText(row: AutomationRow, name: string, runPrompt: string): string {
+	if (runPrompt === "") return row.task;
+	const values = {
+		name,
+		schedule: row.automation,
+		timing: row.every === ONCE ? "one-off task" : `every ${everyText(row.every)}; run ${row.runs + 1}`,
+		previousRun: row.lastAt === 0 ? "none" : new Date(row.lastAt).toISOString(),
+	};
+	const preamble = runPrompt.replace(
+		/\{\{(name|schedule|timing|previousRun)\}\}/g,
+		(_match, field: keyof typeof values) => values[field],
 	);
+	return `${preamble}\n\n${row.task}`;
 }
 
 /** `error`'s words, at most 500 characters. */

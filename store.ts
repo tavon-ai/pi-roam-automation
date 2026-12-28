@@ -36,7 +36,14 @@ import {
 	untilAborted,
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
-import { ServerRuntime, setRowFacts, ThingKinds, Things, WorkspaceKindOf } from "@earendil-works/pi-roam/v1/server";
+import {
+	configFile,
+	ServerRuntime,
+	setRowFacts,
+	ThingKinds,
+	Things,
+	WorkspaceKindOf,
+} from "@earendil-works/pi-roam/v1/server";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { AutomationId, AutomationKind, type AutomationSummary } from "./contract.ts";
 import { messages } from "./messages.ts";
@@ -44,6 +51,7 @@ import { moveOldSchedules, OldSchedules, oldRowOf } from "./old-schedules.ts";
 import { type AutomationRow, AutomationStore } from "./own.server.ts";
 import { SCHEDULES_MAX } from "./own.ts";
 import { automationPlugin } from "./plugin.ts";
+import { effectiveRunPrompt, RUN_CONFIG_REPORTER, RunConfigFile } from "./run-config.ts";
 import { type RunKind, type RunOutcome, runAutomation } from "./runs.ts";
 import { afterRun, isDone, NO_RUN, nextSlot, ONCE, ONCE_LEAD_MS, timingRefusal } from "./slots.ts";
 
@@ -89,6 +97,12 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 		const things = self.get(Things, {});
 		const kinds = self.registry(ThingKinds);
 		const runtime = self.registry(ServerRuntime);
+		const file = configFile(self, RunConfigFile);
+		const runConfig = self.follow(file.attach);
+		self.on(runConfig, ({ value: { generation } }) => {
+			// The schema checks the template; nothing else to validate.
+			file.report({ generation, reporter: RUN_CONFIG_REPORTER, entries: [] });
+		});
 		// Index `by_due`: standing, not paused and not done, the earliest first.
 		const due = self.query(
 			rows,
@@ -151,7 +165,8 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 		const start = (row: AutomationRow, kind: RunKind, ctx: Ctx<PiRoamPrincipal>) => {
 			if (running.has(row.automation)) return;
 			running.add(row.automation);
-			void runAutomation(row, kind, { runtime: runtime.value, ran }, ctx).finally(() => {
+			const runPrompt = effectiveRunPrompt(runConfig.value);
+			void runAutomation(row, kind, { runtime: runtime.value, ran, runPrompt }, ctx).finally(() => {
 				running.delete(row.automation);
 				// An attempt that ended (a reload) closed its timer: its successor arms its own.
 				if (ctx.abortSignal?.aborted !== true) arm(due.value);

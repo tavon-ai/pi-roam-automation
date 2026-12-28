@@ -11,6 +11,31 @@ it, and the session's Things [list it](docs/5-things.png). The Pi's owners also 
 
 <img src="docs/1-rail.png" width="384" alt="The coding rail's Automations section: five automations, when each runs next, one paused, a one-off due in 2 hours and one done">
 
+## Configuration: run prompt
+
+Set `runPrompt` in `badlogic.automation.json` alongside this Pi's `pi.json` (for the default Pi,
+`~/.config/pi/server/default/badlogic.automation.json`). It replaces the instructions before the task for both
+scheduled and **Run now** runs. Edits take effect without restarting.
+
+**Default template** (shown here even if a custom value is configured):
+
+> Scheduled task "{{name}}" (schedule {{schedule}}, {{timing}}, previous run {{previousRun}}). Do the task below now;
+> your final answer is this run's report. If there is nothing worth reporting, answer with exactly NO_REPLY (in a
+> Discord channel's session nothing is posted).
+
+For example, `badlogic.automation.json` could contain:
+
+```json
+{
+  "runPrompt": "Run {{name}} ({{timing}}; previous run {{previousRun}}). Report changes as bullet points, or answer exactly NO_REPLY if nothing changed."
+}
+```
+
+`{{name}}` is the current name, `{{schedule}}` the schedule ID, `{{timing}}` e.g. `every 1h; run 2` or `one-off task`,
+and `{{previousRun}}` the previous run's ISO timestamp or `none`. The task is appended unchanged. Omit `runPrompt` to
+keep the default or set it to `""` to send only the task. A value in `/etc/pi/badlogic.automation.json` (device policy)
+takes precedence. Keep the `NO_REPLY` instruction in your custom template if you want quiet Discord runs.
+
 ## Install
 
 Into a running Pi (Pi Roam 1.11 or newer): **Add plugin** on the Plugins page with this repository's address
@@ -91,8 +116,8 @@ A schedule made in a Discord channel's session (`badlogic.discord`) reports to t
 the answer of every run whose input isn't only from people writing in Pi, and a schedule's input is the automation
 plugin's. Ask for the schedule in the channel itself (or in the channel's session in Pi). To report to Discord from
 another session, the scheduled task can message the channel's session through agent to agent: that agent's answer is
-posted. A run with nothing worth reporting is told to answer with exactly `NO_REPLY`, which the Discord plugin never
-posts: a check that finds nothing new stays quiet in the channel.
+posted. The default run prompt says to answer with exactly `NO_REPLY` when there is nothing worth reporting. The Discord
+plugin never posts that answer: a check that finds nothing new stays quiet in the channel.
 
 ## Limits
 

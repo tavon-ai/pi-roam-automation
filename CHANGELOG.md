@@ -5,6 +5,8 @@
 - People make automations themselves: **+ New** in a session, then Automation (task, how often or once, first run).
 - An automation's page: its task, interval, next run and pause to change in place, its last run and failure, Run now.
   Editors of the session change it, Viewers see it.
+- `runPrompt` in `badlogic.automation.json` customizes the instructions before each scheduled task, without restarting Pi.
+  The default template and file instructions are shown on **Plugins → Automation**.
 
 ### Changed
 

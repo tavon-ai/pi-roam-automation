@@ -4,13 +4,14 @@
 
 import { callerKeyOf, defineFacet } from "@earendil-works/pi-roam/v1";
 import { switchesValue } from "@earendil-works/pi-roam/v1/harness";
-import { Gives, serveSelections, thingServer, WorkspaceKindOf } from "@earendil-works/pi-roam/v1/server";
+import { ConfigFiles, Gives, serveSelections, thingServer, WorkspaceKindOf } from "@earendil-works/pi-roam/v1/server";
 import { serveToolSwitches } from "@earendil-works/pi-roam/v1/server/harness";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { serveAgents } from "./agents.ts";
 import { AUTOMATION_SWITCHES, AutomationKind, Automations, AutomationToolsKind, type Timing } from "./contract.ts";
 import { type AutomationRow, AutomationStore } from "./own.server.ts";
 import { automationPlugin } from "./plugin.ts";
+import { RunConfigFile } from "./run-config.ts";
 import { isDone } from "./slots.ts";
 import { serveStore } from "./store.ts";
 
@@ -21,7 +22,8 @@ const AutomationSwitches = automationPlugin.thingValue(
 	switchesValue(AUTOMATION_SWITCHES),
 );
 
-export default defineFacet((host) => {
+export default defineFacet((host, self) => {
+	self.contribute(ConfigFiles, [RunConfigFile]);
 	serveToolSwitches(host, AutomationToolsKind, AUTOMATION_SWITCHES, AutomationSwitches);
 	serveStore(host);
 	serveAgents(host);

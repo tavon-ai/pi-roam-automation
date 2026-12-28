@@ -5,9 +5,11 @@
 // runs, pauses, resumes and deletes it through the thing; another session's agent can't touch it. One server per case.
 
 import assert from "node:assert/strict";
-import { rm } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { afterEach, beforeEach, it } from "node:test";
 import { BACKGROUND_CONTEXT as context, epochOf, sleep, until, Workspace, withTicks } from "@earendil-works/pi-roam/v1";
+import { ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import {
 	ids,
 	owner as machineOwner,
@@ -84,6 +86,37 @@ it("runs a schedule the agent made: its task reaches the session as the plugin's
 	assert.equal(lastError, "");
 	// Due a minute before it was made: the next slot is that slot plus one hour.
 	assert.ok(nextAt > before + 58 * MINUTE && nextAt < Date.now() + 60 * MINUTE, `nextAt ${nextAt}`);
+});
+
+it("uses the live run prompt template for an existing schedule", async () => {
+	await sessionsAnswer(world, [...FIRST_SCRIPT, "Custom report.", "Task only.", "Default report."]);
+	const session = await newSession(world, "News desk");
+	await say(world, session, "Check the news every hour");
+	await runsOf(world, session, 1);
+	const news = await named(world, "News");
+	const first = await timing(world, news, ({ runs }) => runs === 1, "the first run");
+	const path = join(world.t.dataDir, "badlogic.automation.json");
+	const runtime = await world.t.host.registry(ServerRuntime, context);
+	const runAfterConfigCheck = async (count: number) => {
+		assert.equal((await runtime.value.config.check(context)).checked, true);
+		await editing(world, news, (ref, ctx) => ref.runNow({}, ctx));
+		const inputs = await runsOf(world, session, count);
+		await timing(world, news, ({ runs }) => runs === count, `run ${count} written`);
+		return JSON.stringify(inputs[count - 1]!.model);
+	};
+
+	const template = "Report for {{name}} [{{schedule}}], {{timing}}, after {{previousRun}}.";
+	await writeFile(path, JSON.stringify({ runPrompt: template }));
+	const custom = await runAfterConfigCheck(2);
+	const expected = `Report for News [${news.automation}], every 1h; run 2, after ${new Date(first.lastAt).toISOString()}.\n\nCheck the news`;
+	assert.ok(custom.includes(JSON.stringify(expected)), custom);
+	assert.doesNotMatch(custom, /NO_REPLY/);
+
+	await writeFile(path, JSON.stringify({ runPrompt: "" }));
+	assert.ok((await runAfterConfigCheck(3)).includes(JSON.stringify("Check the news")));
+
+	await rm(path);
+	assert.match(await runAfterConfigCheck(4), /nothing worth reporting, answer with exactly NO_REPLY/);
 });
 
 it("runs, pauses, resumes and deletes through the thing; its name is the thing's", async () => {
