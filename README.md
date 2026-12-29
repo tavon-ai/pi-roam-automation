@@ -13,8 +13,8 @@ it, and the session's Things [list it](docs/5-things.png). The Pi's owners also 
 
 ## Configuration: run prompt
 
-Set `runPrompt` in `badlogic.automation.json` alongside this Pi's `pi.json` (for the default Pi,
-`~/.config/pi/server/default/badlogic.automation.json`). It replaces the instructions before the task for both
+Set `runPrompt` in `tavonai.automation.json` alongside this Pi's `pi.json` (for the default Pi,
+`~/.config/pi/server/default/tavonai.automation.json`). It replaces the instructions before the task for both
 scheduled and **Run now** runs. Edits take effect without restarting.
 
 **Default template** (shown here even if a custom value is configured):
@@ -23,7 +23,7 @@ scheduled and **Run now** runs. Edits take effect without restarting.
 > your final answer is this run's report. If there is nothing worth reporting, answer with exactly NO_REPLY (in a
 > Discord channel's session nothing is posted).
 
-For example, `badlogic.automation.json` could contain:
+For example, `tavonai.automation.json` could contain:
 
 ```json
 {
@@ -33,23 +33,26 @@ For example, `badlogic.automation.json` could contain:
 
 `{{name}}` is the current name, `{{schedule}}` the schedule ID, `{{timing}}` e.g. `every 1h; run 2` or `one-off task`,
 and `{{previousRun}}` the previous run's ISO timestamp or `none`. The task is appended unchanged. Omit `runPrompt` to
-keep the default or set it to `""` to send only the task. A value in `/etc/pi/badlogic.automation.json` (device policy)
+keep the default or set it to `""` to send only the task. A value in `/etc/pi/tavonai.automation.json` (device policy)
 takes precedence. Keep the `NO_REPLY` instruction in your custom template if you want quiet Discord runs.
 
 ## Install
 
 Into a running Pi (Pi Roam 1.11 or newer): **Add plugin** on the Plugins page with this repository's address
-(`https://github.com/badlogic/pi-roam-automation`), or from a terminal on the Pi's machine:
+(`https://github.com/tavon-ai/pi-roam-automation`), or from a terminal on the Pi's machine:
 
 ```sh
-pi-roam plugin install https://github.com/badlogic/pi-roam-automation
+pi-roam plugin install https://github.com/tavon-ai/pi-roam-automation
 ```
+
+This fork uses the plugin ID `tavonai.automation`. It does not automatically import schedules or settings from
+`badlogic.automation`.
 
 It has no runtime dependencies.
 
 ## How it works
 
-- **An automation** (the kind `badlogic.automation.schedule`): its name is the thing's name, and the session it lives in
+- **An automation** (the kind `tavonai.automation.schedule`): its name is the thing's name, and the session it lives in
   is the one it wakes. Opening it shows its task, how often it repeats, its next run, a Paused switch, its last run and
   why that failed, and **Run now**. Under its name stands its status: "in 3h", "once, in 2h", "paused", "done",
   "failed". Deleting it ends it. An Editor of the session, its own agents among them, makes and changes one; a Viewer
@@ -69,7 +72,7 @@ It has no runtime dependencies.
 - **Only in a session:** nowhere else is there an agent to wake, so a make anywhere else is refused. Moved to another
   session, it wakes that one from then on. Moved to a place that is no session, it stays but wakes nobody: its page
   says so, and its runs fail until it is moved into one.
-- **Tools** (`badlogic__automation__tools__<verb>`, behind code mode, the main conversation's only): `schedule({ name,
+- **Tools** (`tavonai__automation__tools__<verb>`, behind code mode, the main conversation's only): `schedule({ name,
   prompt, every?, first? })`, `list()`, `change({ schedule, name?, prompt?, every?, next? })`, `pause`, `resume`,
   `run` (once now, its next run kept) and `remove` (`{ schedule }`). They act on the automations in the calling session
   alone; another session's is refused as unknown. `schedule` is the thing's id. `every` is a whole number and `m`, `h`
@@ -82,7 +85,7 @@ It has no runtime dependencies.
   Armin's review of PR #412 this afternoon"). After its run a one-off is done: kept and shown with the time it ran, it
   never runs again by itself. Run now runs it once more and leaves it done; resume is refused; `change` with a new
   `next` runs it again then, with `every` it repeats from then on. Remove deletes it.
-- **Automation tools** (`badlogic.automation.tools`, a set of agent tools): one in Pi, one switch per tool, in a place's
+- **Automation tools** (`tavonai.automation.tools`, a set of agent tools): one in Pi, one switch per tool, in a place's
   Settings under Agent tools. A closed place (Inherit things off) has none until somebody lets it in or makes one there.
 - **A run** sends, as the plugin (author `Schedule: <name>`), to the session's main conversation of the moment (a
   handoff's new one too): the schedule's name, interval and run number (a one-off: "one-off task") and previous run,

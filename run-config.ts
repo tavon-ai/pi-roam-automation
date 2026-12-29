@@ -9,7 +9,7 @@ const RunConfig = obj({ runPrompt: opt(str({ max: 20_000 })) });
 export const RUN_CONFIG_REPORTER = automationPlugin.id("run-config");
 
 export const RunConfigFile = defineConfigFile({
-	name: "badlogic.automation.json",
+	name: "tavonai.automation.json",
 	format: "jsonc",
 	schema: RunConfig,
 	display: { "/runPrompt": "present" },

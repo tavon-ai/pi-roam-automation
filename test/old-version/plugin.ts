@@ -3,4 +3,4 @@
 import { plugin } from "@earendil-works/pi-roam/v1";
 
 /** The maker of the plugin's names. */
-export const automationPlugin = plugin("badlogic.automation");
+export const automationPlugin = plugin("tavonai.automation");

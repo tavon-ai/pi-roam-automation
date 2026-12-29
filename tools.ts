@@ -1,4 +1,4 @@
-// The agents' schedule tools (`badlogic__automation__tools__<verb>`), behind code mode in the tools kind's namespace,
+// The agents' schedule tools (`tavonai__automation__tools__<verb>`), behind code mode in the tools kind's namespace,
 // the main conversation's only: each call holds the server's `AutomationAgents` for its call scope (`chord`), which
 // acts on the calling session's schedules alone. `list` is a read; the others write.
 
@@ -13,7 +13,7 @@ export const AUTOMATION_DESCRIPTION =
 	"Schedules: wake yourself in this session once at a time (reminders, follow-ups) or on a timer (every 15m to 365d) with a task; each run's final answer is its report.";
 
 /**
- * What every schedule tool needs, on demand (`api("badlogic__automation__tools")`): what a run is, and where its report
+ * What every schedule tool needs, on demand (`api("tavonai__automation__tools")`): what a run is, and where its report
  * goes. Under code mode's 400 characters.
  */
 export const AUTOMATION_INSTRUCTIONS =
@@ -40,7 +40,7 @@ const Schedule = described(ScheduleId, "The schedule's id, from list's or schedu
 /** One schedule of this session, by id. */
 const OneSchedule = obj({ schedule: Schedule });
 
-/** A schedule tool's installed name: its verb under the tools kind (`badlogic__automation__tools__<verb>`). */
+/** A schedule tool's installed name: its verb under the tools kind (`tavonai__automation__tools__<verb>`). */
 function toolName(verb: string): string {
 	return agentTool(AutomationToolsKind.name, verb);
 }

@@ -1,4 +1,4 @@
-// The move of the schedules the plugin kept before automations were things (0.2.0's table, `test/old-version`): each
+// The move from the 0.2.0 schedule schema, using a fixture under this fork's plugin ID (`test/old-version`): each
 // becomes one thing in its session, with everything it had, and none of its runs is lost or doubled; also when the
 // server is killed anywhere in between. Each case writes a store with the old version, stops it, and opens it with
 // this one. The kills are real: the server runs in a process of its own (`migrate-child.ts`) that dies by SIGKILL as
@@ -100,7 +100,7 @@ function stored(dataDir: string): Stored {
 	try {
 		const tables = db.prepare("select name from sqlite_master where type = 'table'").all();
 		const table = (end: string) =>
-			tables.map(({ name }) => `${name}`).find((name) => /badlogic.automation/.test(name) && name.endsWith(end));
+			tables.map(({ name }) => `${name}`).find((name) => name.includes("tavonai.automation") && name.endsWith(end));
 		const count = (name: string | undefined, where = "") =>
 			name === undefined ? 0 : Number(db.prepare(`select count(*) as n from "${name}" ${where}`).get()!.n);
 		return {

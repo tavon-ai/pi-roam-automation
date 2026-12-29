@@ -44,7 +44,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 export const MINUTE = 60_000;
 
 /** The tools' names in a script, up to their verb. */
-export const TOOLS = "tools.badlogic__automation__tools__";
+export const TOOLS = "tools.tavonai__automation__tools__";
 
 /**
  * The plugin's own files in a folder of their own: the repository can't be a test server's plugin, as Pi Roam's
@@ -161,7 +161,7 @@ export function entriesOf(
 export function runsIn(entries: readonly EntryRecord[]): readonly EntryRecord[] {
 	return entries.filter((entry) => {
 		const author = inputAuthor(entry);
-		return author?.kind === "plugin" && author.plugin === "badlogic.automation";
+		return author?.kind === "plugin" && author.plugin === "tavonai.automation";
 	});
 }
 

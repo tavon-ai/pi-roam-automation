@@ -29,7 +29,7 @@ import { automationPlugin } from "./plugin.ts";
 import { statusText, useMinuteClock } from "./when.tsx";
 
 /** Whether the section is open, kept per person on this device: folded until the person opens it. */
-const Open = plugin("badlogic.automation").pageSlot<boolean>("rail-open", {
+const Open = plugin("tavonai.automation").pageSlot<boolean>("rail-open", {
 	initial: false,
 	stored: { version: 1, schema: bool() },
 });

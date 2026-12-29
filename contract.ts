@@ -1,7 +1,7 @@
-// The automation plugin's kinds. An automation (`badlogic.automation.schedule`): a task sent to its session's agent on
+// The automation plugin's kinds. An automation (`tavonai.automation.schedule`): a task sent to its session's agent on
 // a timer, or once at a time; the thing's name is its name, the session it lives in the one it wakes. And the
-// automation tools (`badlogic.automation.tools`): whether a session's agents get the schedule tools
-// (`badlogic__automation__tools__schedule`, `__list`, `__change`, `__pause`, `__resume`, `__run`, `__remove`), one
+// automation tools (`tavonai.automation.tools`): whether a session's agents get the schedule tools
+// (`tavonai__automation__tools__schedule`, `__list`, `__change`, `__pause`, `__resume`, `__run`, `__remove`), one
 // switch each; the plugin seeds one in Pi, so every session has them unless a place hides it or a nearer one overrides
 // it. Data only: every facet imports it.
 

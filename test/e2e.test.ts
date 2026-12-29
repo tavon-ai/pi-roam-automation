@@ -95,7 +95,7 @@ it("uses the live run prompt template for an existing schedule", async () => {
 	await runsOf(world, session, 1);
 	const news = await named(world, "News");
 	const first = await timing(world, news, ({ runs }) => runs === 1, "the first run");
-	const path = join(world.t.dataDir, "badlogic.automation.json");
+	const path = join(world.t.dataDir, "tavonai.automation.json");
 	const runtime = await world.t.host.registry(ServerRuntime, context);
 	const runAfterConfigCheck = async (count: number) => {
 		assert.equal((await runtime.value.config.check(context)).checked, true);

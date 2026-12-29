@@ -1,6 +1,6 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "badlogic.automation",
+	"name": "tavonai.automation",
 	"version": "0.2.0",
 	"title": "Automation",
 	"description": "What the automation plugin 0.2.0 kept, for the test of the move: its store and nothing else."
